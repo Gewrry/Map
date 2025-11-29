@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Live User Location - Leaflet.js</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+
+    <style>
+        #map {
+            height: 500px;
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+
+<h3>Live User Location Map</h3>
+<div id="map"></div>
+
+<!-- Leaflet JS -->
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+<script>
+    // Initialize the map
+    var map = L.map('map').setView([0, 0], 2); // Initial center at 0,0
+
+    // Add OpenStreetMap tiles
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+
+    // Marker for user location
+    var userMarker = L.marker([0, 0]).addTo(map)
+        .bindPopup("You are here");
+
+    // Circle for accuracy
+    var accuracyCircle = L.circle([0,0], { radius: 0 }).addTo(map);
+
+    // Function to update location
+    function onLocationFound(e) {
+        var radius = e.accuracy; // accuracy in meters
+
+        // Update marker position
+        userMarker.setLatLng(e.latlng)
+            .bindPopup("You are within " + Math.round(radius) + " meters from this point")
+            .openPopup();
+
+        // Update accuracy circle
+        accuracyCircle.setLatLng(e.latlng)
+            .setRadius(radius);
+
+        // Center map to user location
+        map.setView(e.latlng, 16);
+    }
+
+    function onLocationError(e) {
+        alert("Unable to retrieve your location: " + e.message);
+    }
+
+    // Request location updates
+    map.locate({ setView: true, watch: true, maxZoom: 16 });
+
+    // Event listeners
+    map.on('locationfound', onLocationFound);
+    map.on('locationerror', onLocationError);
+</script>
+
+</body>
+</html>
